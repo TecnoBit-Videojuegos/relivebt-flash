@@ -169,6 +169,15 @@
     text-decoration:none;
     transition: all .15s;
   }
+  button.fw-link{ font-family:inherit; cursor:pointer; }
+  .fw-drop{ position:relative; display:inline-flex; }
+  .fw-menu{
+    position:absolute; top:calc(100% + 6px); left:0; z-index:20;
+    display:flex; flex-direction:column; gap:4px; padding:6px;
+    background:#24163d; border:1px solid rgba(139,95,201,.5); border-radius:14px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45); white-space:nowrap;
+  }
+  .fw-menu[hidden]{ display:none; }
   .fw-link:hover{ background: rgba(139,95,201,.25); color:#fff; }
 
   .drop{
@@ -376,16 +385,7 @@
     <hr class="divider">
 
     <label class="field-label" id="txtFwLabel">Archivo de firmware (.bin)</label>
-    <div class="fw-links" id="fwLinks">
-      <a href="#" class="fw-link" data-console="N64" data-i18n="fwN64">🔗 Descargar N64</a>
-      <a href="#" class="fw-link" data-console="PS1" data-i18n="fwPS1">🔗 Descargar PS1</a>
-      <a href="#" class="fw-link" data-console="PS1L">🔗 PS1 legacy (kit anterior a 3.0)</a>
-      <a href="#" class="fw-link" data-console="SNES" data-i18n="fwSNES">🔗 Descargar SNES Jr</a>
-      <a href="#" class="fw-link" data-console="GC" data-i18n="fwGC">🔗 Descargar GameCube</a>
-    </div>
-    <div style="font-size:12px; color:rgba(233,223,255,.6); margin-bottom:12px; line-height:1.6;">
-  <b style="color:var(--lilac);">PS1:</b> Kit 3.0+ / v3.0+ → <b>PS1</b> &nbsp;·&nbsp; Kit anterior a 3.0 / before v3.0 → <b>PS1 legacy</b>
-</div>
+    <div class="fw-links" id="fwLinks"></div>
     <div class="drop" id="dropZone">
       <input type="file" id="fileInput" accept=".bin">
       <div class="drop-icon">📦</div>
@@ -446,6 +446,16 @@
         </summary>
         <ul>
           <li id="txtInfoPS1">Incluye todas las mejoras generales listadas arriba.</li>
+        </ul>
+      </details>
+
+      <details class="fw-info-item">
+        <summary>
+          <span class="console-badge badge-ps1">PS2</span>
+          <span>PS2 (fat / slim)</span>
+        </summary>
+        <ul>
+          <li id="txtInfoPS2">Incluye todas las mejoras generales listadas arriba.</li>
         </ul>
       </details>
 
@@ -538,27 +548,6 @@
    actualiza también NAME_PREFIX abajo para que coincida.
 ===================================================================== */
 
-/* Links directos de descarga de cada .bin. Súbelos como "Release assets"
-   en tu repositorio de GitHub (pestaña Releases -> Draft a new release ->
-   arrastra el .bin ahí) y copia el link que te da GitHub para cada uno. */
-const FIRMWARE_LINKS = {
-  N64:  "https://github.com/Odlanier-Lopez/ReLiveBT-Controller/releases/download/v1.0/ReLiveBT_N64.bin",
-  PS1:  "https://github.com/TecnoBit-Videojuegos/ReLiveBT-Controller/releases/download/v1.0/ReLiveBT_PS1.bin",
-  PS1L: "https://github.com/TecnoBit-Videojuegos/ReLiveBT-Controller/releases/download/v1.0/ReLiveBT_PS1_legacy.bin",
-  SNES: "", // pendiente
-  GC:   "https://github.com/Odlanier-Lopez/ReLiveBT-Controller/releases/download/v1.0/ReLiveBT_GC.bin",
-};
-
-// Nombre con el que se guarda el archivo al descargarlo, sin importar
-// cómo se llame realmente en el servidor de GitHub.
-const FIRMWARE_FILENAMES = {
-  N64:  "ReLiveBT_N64.bin",
-  PS1:  "ReLiveBT_PS1.bin",
-  PS1L: "ReLiveBT_PS1_legacy.bin",
-  SNES: "ReLiveBT_SNESJr.bin",
-  GC:   "ReLiveBT_GameCube.bin",
-};
-
 const CONFIG = {
   NAME_PREFIXES: ["ReLiveBT", "BlueRetro"], // acepta firmware viejo (BlueRetro) y nuevo (ReLiveBT)
   SERVICE_UUID:        "56830f56-5180-fab0-314b-2fa176799a00",
@@ -588,10 +577,6 @@ const I18N = {
     connectBtn: "Conectar dispositivo",
     disconnectBtn: "Desconectar",
     fwLabel: "Archivo de firmware (.bin)",
-    fwN64: "🔗 Descargar N64",
-    fwPS1: "🔗 Descargar PS1",
-    fwSNES: "🔗 Descargar SNES Jr",
-    fwGC: "🔗 Descargar GameCube",
     dropTitle: "Arrastra tu archivo aquí o haz clic",
     dropSub: "Solo el binario de aplicación — no bootloader ni partition table",
     transferring: "Transfiriendo firmware…",
@@ -661,10 +646,6 @@ const I18N = {
     connectBtn: "Connect device",
     disconnectBtn: "Disconnect",
     fwLabel: "Firmware file (.bin)",
-    fwN64: "🔗 Download N64",
-    fwPS1: "🔗 Download PS1",
-    fwSNES: "🔗 Download SNES Jr",
-    fwGC: "🔗 Download GameCube",
     dropTitle: "Drag your file here or click",
     dropSub: "Application binary only — not bootloader or partition table",
     transferring: "Transferring firmware…",
@@ -735,10 +716,6 @@ function applyLanguage(lang) {
   document.getElementById("brandSub").textContent = d.brandSub;
   document.getElementById("txtBrowserWarn").innerHTML = d.browserWarnHTML;
   document.getElementById("txtFwLabel").textContent = d.fwLabel;
-  document.querySelector('[data-i18n="fwN64"]').textContent = d.fwN64;
-  document.querySelector('[data-i18n="fwPS1"]').textContent = d.fwPS1;
-  document.querySelector('[data-i18n="fwSNES"]').textContent = d.fwSNES;
-  document.querySelector('[data-i18n="fwGC"]').textContent = d.fwGC;
   document.getElementById("txtDropTitle").textContent = d.dropTitle;
   document.getElementById("txtDropSub").textContent = d.dropSub;
   document.getElementById("txtTransferring").textContent = d.transferring;
@@ -765,6 +742,8 @@ function applyLanguage(lang) {
   document.getElementById("txtInfoBuzzer1").innerHTML = d.infoBuzzer1;
   document.getElementById("txtInfoN64").textContent = d.infoIncludesGeneral;
   document.getElementById("txtInfoPS1").textContent = d.infoIncludesGeneral;
+  document.getElementById("txtInfoPS2").textContent = d.infoIncludesGeneral;
+  renderFirmware();
   document.getElementById("txtInfoSNES").textContent = d.infoIncludesGeneral;
   document.getElementById("txtInfoGC1").textContent = d.infoIncludesGeneral;
   document.getElementById("txtInfoGC2").innerHTML = d.infoGCHardware;
@@ -841,17 +820,72 @@ if (!navigator.bluetooth) {
 }
 
 // ---------- links de descarga del firmware ----------
-document.querySelectorAll(".fw-link").forEach((link) => {
-  const key = link.dataset.console;
-  if (FIRMWARE_LINKS[key]) {
-    link.href = FIRMWARE_LINKS[key];
-    link.setAttribute("download", FIRMWARE_FILENAMES[key] || "");
-    link.target = "_blank";
-    link.rel = "noopener";
-  } else {
-    link.style.display = "none";
-  }
+// Un botón por cada ReLiveBT_<CONSOLA>.bin publicado en la release v1.0.
+// PS1 y PS1_legacy se agrupan en un solo botón desplegable.
+const RELEASE = "TecnoBit-Videojuegos/ReLiveBT-Controller";
+const FW_NAMES = { SNESJr: "SNES Jr", GC: "GameCube" };
+let fwIds = ["N64", "PS1", "PS1_legacy", "PS2", "GC"]; // respaldo si GitHub no responde
+let ps1Open = false;
+
+function fwLink(id, text) {
+  const link = document.createElement("a");
+  link.className = "fw-link";
+  link.href = `https://github.com/${RELEASE}/releases/download/v1.0/ReLiveBT_${id}.bin`;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = text;
+  return link;
+}
+
+function renderFirmware() {
+  const es = LANG === "es";
+  const download = es ? "Descargar" : "Download";
+  const box = document.getElementById("fwLinks");
+  box.textContent = "";
+  const options = document.createElement("div");
+  options.className = "fw-menu";
+  options.hidden = !ps1Open;
+  if (fwIds.includes("PS1")) options.append(fwLink("PS1", es ? "Kit 3.0 o posterior" : "Kit 3.0 or newer"));
+  if (fwIds.includes("PS1_legacy")) options.append(fwLink("PS1_legacy", es ? "Kit anterior a 3.0" : "Kit older than 3.0"));
+  let ps1Done = false;
+  fwIds.forEach((id) => {
+    if (id === "PS1" || id === "PS1_legacy") {
+      if (ps1Done) return;
+      ps1Done = true;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fw-link";
+      btn.textContent = `🔗 ${download} PS1 ▾`;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ps1Open = !ps1Open;
+        options.hidden = !ps1Open;
+      });
+      const drop = document.createElement("span");
+      drop.className = "fw-drop";
+      drop.append(btn, options);
+      box.append(drop);
+    } else {
+      box.append(fwLink(id, `🔗 ${download} ${FW_NAMES[id] || id.replace(/_/g, " ")}`));
+    }
+  });
+}
+
+// El menú de PS1 se pliega al elegir una opción o al tocar fuera
+document.addEventListener("click", () => {
+  ps1Open = false;
+  const menu = document.querySelector(".fw-menu");
+  if (menu) menu.hidden = true;
 });
+
+renderFirmware();
+fetch(`https://api.github.com/repos/${RELEASE}/releases/tags/v1.0`)
+  .then((r) => (r.ok ? r.json() : Promise.reject()))
+  .then((data) => {
+    const ids = data.assets.map((a) => /^ReLiveBT_(.+)\.bin$/.exec(a.name)).filter(Boolean).map((m) => m[1]).sort();
+    if (ids.length) { fwIds = ids; renderFirmware(); }
+  })
+  .catch(() => {});
 
 // ---------- selección de archivo ----------
 els.dropZone.addEventListener("click", () => els.fileInput.click());
