@@ -8,6 +8,14 @@ Páginas de configuración por **Web Bluetooth** para el adaptador **Re-Live BT 
 
 ---
 
+## Este repositorio
+
+Contiene el actualizador de firmware (`index.html`). El historial de cambios y pendientes está en [NOTAS.md](NOTAS.md).
+
+En **Linux**, Chrome trae Web Bluetooth desactivado: activa `chrome://flags/#enable-experimental-web-platform-features` y reinicia Chrome.
+
+---
+
 ## Requisitos
 
 | Necesitas | Detalle |
