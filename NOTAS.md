@@ -13,7 +13,8 @@ Subir `ReLiveBT_<CONSOLA>.bin` a la release `v1.0`. Nombre bonito opcional en `F
 El texto de la sección de información sí se agrega a mano.
 
 ## Publicación del firmware
-PS1 y PS2 se publican solos al cambiar `master` del firmware; los demás se suben a mano.
+PS1, PS2 y SNES se publican solos al cambiar `master` del firmware; los demás se suben a mano.
+SNES (también para SNES Jr) añadido en diciembre 2026.
 
 ## Pendiente
 - Más cambios de diseño que se quieran hacer.

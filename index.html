@@ -823,8 +823,8 @@ if (!navigator.bluetooth) {
 // Un botón por cada ReLiveBT_<CONSOLA>.bin publicado en la release v1.0.
 // PS1 y PS1_legacy se agrupan en un solo botón desplegable.
 const RELEASE = "TecnoBit-Videojuegos/ReLiveBT-Controller";
-const FW_NAMES = { SNESJr: "SNES Jr", GC: "GameCube" };
-let fwIds = ["N64", "PS1", "PS1_legacy", "PS2", "GC"]; // respaldo si GitHub no responde
+const FW_NAMES = { SNES: "SNES / SNES Jr", GC: "GameCube" };
+let fwIds = ["N64", "PS1", "PS1_legacy", "PS2", "SNES", "GC"]; // respaldo si GitHub no responde
 let ps1Open = false;
 
 function fwLink(id, text) {
